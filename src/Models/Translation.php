@@ -2,8 +2,8 @@
 
 namespace SolutionForest\Translatable\Models;
 
-use Illuminate\Support\Facades\Cache;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Support\Facades\Cache;
 
 class Translation extends Model
 {
@@ -15,6 +15,7 @@ class Translation extends Model
     {
         return 'translation_' . $model->translatable_id . '_' . $model->translatable_type . '_' . $model->lang . '_' . $model->content_key;
     }
+
     public static function getCacheKeyByOneLanguageFromValue($translatable_id, $translatable_type, $lang, $content_key)
     {
         return 'translation_' . $translatable_id . '_' . $translatable_type . '_' . $lang . '_' . $content_key;
@@ -24,6 +25,7 @@ class Translation extends Model
     {
         return 'translation_' . $model->translatable_id . '_' . $model->translatable_type . '_' . $model->content_key;
     }
+
     public static function getCacheKeyFromValue($translatable_id, $translatable_type, $content_key)
     {
         return 'translation_' . $translatable_id . '_' . $translatable_type . '_' . $content_key;
@@ -36,7 +38,7 @@ class Translation extends Model
         static::updated(function ($model) {
             Cache::forget(self::getCacheKey($model));
             Cache::forget(self::getCacheKeyByOneLanguage($model));
-            
+
         });
 
         static::created(function ($model) {

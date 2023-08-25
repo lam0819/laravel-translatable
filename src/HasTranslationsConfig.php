@@ -13,12 +13,10 @@ class HasTranslationsConfig
         self::$modifyToArrayAttributes = $canModify;
     }
 
-
     public static function setDefaultLocale($locale)
     {
         self::$defaultLocale = $locale;
     }
-
 
     public static function setDisableCache($cache)
     {

@@ -3,9 +3,9 @@
 namespace SolutionForest\Translatable;
 
 use Illuminate\Support\Collection;
-use Illuminate\Support\Str;
-use Illuminate\Support\Facades\Config;
 use Illuminate\Support\Facades\Cache;
+use Illuminate\Support\Facades\Config;
+use Illuminate\Support\Str;
 use SolutionForest\Translatable\Events\TranslationHasBeenSet;
 use SolutionForest\Translatable\Exceptions\AttributeIsNotTranslatable;
 use SolutionForest\Translatable\Models\Translation;
@@ -14,21 +14,20 @@ trait HasTranslations
 {
     public $newTranslations;
 
-//    public function __construct()
-//    {
-//        parent::__construct();
-//        $this->with[] = 'translation_relation';
-//    }
+    //    public function __construct()
+    //    {
+    //        parent::__construct();
+    //        $this->with[] = 'translation_relation';
+    //    }
 
     public function translation_relation()
     {
         return $this->morphMany('SolutionForest\Translatable\Models\Translation', 'translatable');
     }
 
-
     public function pushNewTranslation($key, $isSearchable, $content, $locale)
     {
-        if (!$this->newTranslations) {
+        if (! $this->newTranslations) {
             $this->newTranslations = new Collection();
         }
         $this->newTranslations->push([
@@ -41,7 +40,7 @@ trait HasTranslations
 
     public function getAttributeValue($key)
     {
-        if (!$this->isTranslatableAttribute($key)) {
+        if (! $this->isTranslatableAttribute($key)) {
             return parent::getAttributeValue($key);
         }
 
@@ -53,13 +52,13 @@ trait HasTranslations
     public function setAttribute($key, $value)
     {
         // Pass arrays and untranslatable attributes to the parent method.
-        if (!$this->isTranslatableAttribute($key)) {
+        if (! $this->isTranslatableAttribute($key)) {
             return parent::setAttribute($key, $value);
         }
 
         if (is_array($value)) {
             $this->setTranslations($key, $value);
-        }else{
+        } else {
             // If the attribute is translatable and not already translated, set a
             // translation for the current app locale.
             $this->setTranslation($key, $this->getLocale(), $value);
@@ -84,6 +83,7 @@ trait HasTranslations
         if ($this->hasGetMutator($key)) {
             return $this->mutateAttribute($key, $translation);
         }
+
         return $translation;
     }
 
@@ -106,7 +106,7 @@ trait HasTranslations
         }
 
         return Cache::rememberForever($cacheKey, function () use ($key, $lang) {
-            if($obj = $this->translation_relation->where('content_key', $key)->where('lang',$lang)->first()){
+            if($obj = $this->translation_relation->where('content_key', $key)->where('lang', $lang)->first()) {
                 return $obj;
             }
 
@@ -125,6 +125,7 @@ trait HasTranslations
                 $t->lang = $lang ?? $this->getLocale();
                 $t->searchable = $this->isTranslateSearchableAttribute($key) ? 1 : 0;
                 $t->content_key = $key;
+
                 return $t;
             }
         });
@@ -134,6 +135,7 @@ trait HasTranslations
     {
 
         $t = $this->getCurrentLocaleTranslateByFieldKey($key);
+
         return $t ? $t->content : '';
     }
 
@@ -148,12 +150,13 @@ trait HasTranslations
 
         return Cache::rememberForever($cacheKey, function () use ($key) {
 
-            if($obj = $this->translation_relation->where('content_key', $key)){
+            if($obj = $this->translation_relation->where('content_key', $key)) {
                 return $obj->map(function ($item) use ($key) {
                     $content = $item->content ?? '';
                     if ($item->lang == HasTranslationsConfig::$defaultLocale && empty($content)) {
                         $content = $this->{$key} ?? '';
                     }
+
                     return ['lang' => $item->lang, 'value' => $content];
                 })
                     ->pluck('value', 'lang')
@@ -170,6 +173,7 @@ trait HasTranslations
                 if ($item->lang == HasTranslationsConfig::$defaultLocale && empty($content)) {
                     $content = $this->{$key} ?? '';
                 }
+
                 return ['lang' => $item->lang, 'value' => $content];
             })
                 ->pluck('value', 'lang')
@@ -184,17 +188,20 @@ trait HasTranslations
             $translations = $this->getAllTranslateContentByFieldKey($key);
             // ray([$key=>$this->getAttributes()]);
 
-            if(($translations[config('app.locale')]??null) == null && array_key_exists($key,$this->getAttributes())){
-                $translation = array_merge($translations,[config('app.locale')=>$this->getAttributes()[$key]]);
-            }else{
+            if(($translations[config('app.locale')] ?? null) == null && array_key_exists($key, $this->getAttributes())) {
+                $translation = array_merge($translations, [config('app.locale') => $this->getAttributes()[$key]]);
+            } else {
                 $translation = $translations;
             }
+
             return ($translation);
         }
+
         return array_reduce(
             $this->getTranslatableAttributes(),
             function ($result, $item) {
                 $result[$item] = $this->getTranslations($item);
+
                 return $result;
             }
         );
@@ -217,8 +224,9 @@ trait HasTranslations
 
         }
 
-        if (!$this->exists) {
+        if (! $this->exists) {
             $this->pushNewTranslation($key, $this->isTranslateSearchableAttribute($key) ? 1 : 0, $value, $locale);
+
             return $this;
         }
 
@@ -241,7 +249,6 @@ trait HasTranslations
         return $this;
     }
 
-
     public function setTranslations(string $key, array $translations): self
     {
         $this->guardAgainstNonTranslatableAttribute($key);
@@ -249,6 +256,7 @@ trait HasTranslations
         foreach ($translations as $locale => $translation) {
             $this->setTranslation($key, $locale, $translation);
         }
+
         return $this;
     }
 
@@ -284,6 +292,7 @@ trait HasTranslations
             ->delete();
         $cacheKey = Translation::getCacheKeyFromValue($this->id, self::class, $key);
         Cache::forget($cacheKey);
+
         return $this;
     }
 
@@ -292,6 +301,7 @@ trait HasTranslations
         collect($this->getTranslatableAttributes())->each(function (string $attribute) use ($locale) {
             $this->forgetTranslation($attribute, $locale);
         });
+
         return $this;
     }
 
@@ -313,12 +323,13 @@ trait HasTranslations
     public function hasTranslation(string $key, string $locale = null): bool
     {
         $locale = $locale ?: $this->getLocale();
+
         return isset($this->getTranslations($key)[$locale]);
     }
 
     protected function guardAgainstNonTranslatableAttribute(string $key)
     {
-        if (!$this->isTranslatableAttribute($key)) {
+        if (! $this->isTranslatableAttribute($key)) {
             throw AttributeIsNotTranslatable::make($key, $this);
         }
     }
@@ -328,12 +339,13 @@ trait HasTranslations
         if (in_array($locale, $this->getTranslatedLocales($key))) {
             return $locale;
         }
-        if (!$useFallbackLocale) {
+        if (! $useFallbackLocale) {
             return $locale;
         }
-        if (!is_null($fallbackLocale = Config::get('app.fallback_locale'))) {
+        if (! is_null($fallbackLocale = Config::get('app.fallback_locale'))) {
             return $fallbackLocale;
         }
+
         return $locale;
     }
 
@@ -382,6 +394,7 @@ trait HasTranslations
                 }
             }
         }
+
         return $attributes;
     }
 
@@ -397,6 +410,7 @@ trait HasTranslations
         // For First time Translation, Current Model do not include ID ,
         // we need update it later.
         $this->updateStackTranslation();
+
         return $saved;
     }
 
@@ -404,6 +418,4 @@ trait HasTranslations
     {
         return is_array($value) ? $value : json_decode($value, ! $asObject);
     }
-
-
 }
