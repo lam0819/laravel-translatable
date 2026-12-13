@@ -35,7 +35,9 @@ jobs:
           coverage: none
 
       - name: Install dependencies
+        # Pint only runs in the static-analysis job; current Pint releases need PHP 8.3.
         run: |
+          composer remove laravel/pint --dev --no-interaction --no-update
           composer require "illuminate/database:${{ matrix.laravel }}" "illuminate/support:${{ matrix.laravel }}" "orchestra/testbench:${{ matrix.testbench }}" --no-interaction --no-update
           composer update --${{ matrix.stability }} --prefer-dist --no-interaction
 
