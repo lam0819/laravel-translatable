@@ -27,7 +27,6 @@
     },
     "require-dev": {
         "larastan/larastan": "^3.0",
-        "laravel/pint": "^1.18",
         "mockery/mockery": "^1.6",
         "orchestra/testbench": "^10.0|^11.0",
         "pestphp/pest": "^3.0|^4.0"
@@ -45,7 +44,10 @@
     "scripts": {
         "test": "vendor/bin/pest",
         "analyse": "vendor/bin/phpstan analyse --memory-limit=1G",
-        "format": "vendor/bin/pint"
+        "format": [
+            "@composer install --working-dir=tools/pint --no-interaction @no_additional_args",
+            "@php tools/pint/vendor/bin/pint"
+        ]
     },
     "config": {
         "sort-packages": true,

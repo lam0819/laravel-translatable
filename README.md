@@ -215,7 +215,8 @@ Please see [CHANGELOG](CHANGELOG.md) for more information what has changed recen
 ```bash
 composer test     # Pest
 composer analyse  # PHPStan, level 10
-composer format   # Pint
+composer format   # Pint (PHP 8.3+ and Composer 2.8+)
+composer format -- --test  # Check formatting without changing files
 ```
 
 ## Contributing
